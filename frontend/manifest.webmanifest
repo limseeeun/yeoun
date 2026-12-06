@@ -1,0 +1,22 @@
+{
+  "name": "여운 · 이어지는 대화",
+  "short_name": "여운",
+  "id": "/",
+  "description": "새로운 인연과 기억 속 대화를 이어가는 공간",
+  "lang": "ko-KR",
+  "start_url": "/",
+  "scope": "/",
+  "display": "standalone",
+  "display_override": ["window-controls-overlay", "standalone"],
+  "orientation": "portrait-primary",
+  "background_color": "#F7F5FA",
+  "theme_color": "#1F2440",
+  "categories": ["social", "lifestyle"],
+  "shortcuts": [
+    {"name": "내 대화", "short_name": "대화", "url": "/?view=home", "icons": [{"src": "/app-icon.svg", "sizes": "any", "type": "image/svg+xml"}]},
+    {"name": "대화 선택하기", "short_name": "새 대화", "url": "/?view=choose", "icons": [{"src": "/app-icon.svg", "sizes": "any", "type": "image/svg+xml"}]}
+  ],
+  "icons": [
+    {"src": "/app-icon.svg", "sizes": "any", "type": "image/svg+xml", "purpose": "any maskable"}
+  ]
+}

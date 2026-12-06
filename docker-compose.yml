@@ -1,0 +1,67 @@
+services:
+  db:
+    image: postgres:16-alpine
+    restart: unless-stopped
+    environment:
+      POSTGRES_DB: ${POSTGRES_DB:-yeoun}
+      POSTGRES_USER: ${POSTGRES_USER:-yeoun}
+      POSTGRES_PASSWORD: ${POSTGRES_PASSWORD:-yeoun-local-password}
+    volumes:
+      - yeoun_db:/var/lib/postgresql/data
+    healthcheck:
+      test: ["CMD-SHELL", "pg_isready -U ${POSTGRES_USER:-yeoun} -d ${POSTGRES_DB:-yeoun}"]
+      interval: 5s
+      timeout: 5s
+      retries: 12
+    networks: [yeoun]
+
+  backend:
+    build: ./backend
+    restart: unless-stopped
+    environment:
+      DATABASE_URL: postgresql+psycopg://${POSTGRES_USER:-yeoun}:${POSTGRES_PASSWORD:-yeoun-local-password}@db:5432/${POSTGRES_DB:-yeoun}
+      SECRET_KEY: ${SECRET_KEY:-dev-only-secret-change-before-production-123456}
+      ACCESS_TOKEN_MINUTES: ${ACCESS_TOKEN_MINUTES:-1440}
+      OPENAI_API_KEY: ${OPENAI_API_KEY:-}
+      OPENAI_MODEL: ${OPENAI_MODEL:-gpt-6-luna}
+      OPENAI_BASE_URL: ${OPENAI_BASE_URL:-https://api.openai.com/v1}
+      MAX_UPLOAD_MB: ${MAX_UPLOAD_MB:-20}
+      ALLOWED_ORIGINS: ${ALLOWED_ORIGINS:-http://localhost:8090,http://127.0.0.1:8090}
+      PUBLIC_BASE_URL: ${PUBLIC_BASE_URL:-http://localhost:8090}
+      FRONTEND_URL: ${FRONTEND_URL:-http://localhost:8090}
+      ADMIN_EMAILS: ${ADMIN_EMAILS:-}
+      TEST_EMAILS: ${TEST_EMAILS:-test@yeoun.app}
+      KAKAO_CLIENT_ID: ${KAKAO_CLIENT_ID:-}
+      KAKAO_CLIENT_SECRET: ${KAKAO_CLIENT_SECRET:-}
+      GOOGLE_CLIENT_ID: ${GOOGLE_CLIENT_ID:-}
+      GOOGLE_CLIENT_SECRET: ${GOOGLE_CLIENT_SECRET:-}
+      NAVER_CLIENT_ID: ${NAVER_CLIENT_ID:-}
+      NAVER_CLIENT_SECRET: ${NAVER_CLIENT_SECRET:-}
+    depends_on:
+      db:
+        condition: service_healthy
+    healthcheck:
+      test: ["CMD", "python", "-c", "import urllib.request; urllib.request.urlopen('http://localhost:8000/api/health')"]
+      interval: 10s
+      timeout: 5s
+      retries: 10
+    networks: [yeoun]
+
+  web:
+    build:
+      context: .
+      dockerfile: nginx/Dockerfile
+    restart: unless-stopped
+    ports:
+      - "8090:80"
+    depends_on:
+      backend:
+        condition: service_healthy
+    networks: [yeoun]
+
+volumes:
+  yeoun_db:
+
+networks:
+  yeoun:
+    driver: bridge
